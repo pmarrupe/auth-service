@@ -14,14 +14,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestParam String username,
-                                      @RequestParam String password) {
+    public ResponseEntity<?> register(@RequestParam("username") String username,
+                                      @RequestParam("password") String password) {
         return ResponseEntity.ok(service.register(username, password));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestParam String username,
-                                   @RequestParam String password) {
+    public ResponseEntity<?> login(@RequestParam("username") String username,
+                                   @RequestParam("password") String password) {
         boolean success = service.login(username, password);
         return success
                 ? ResponseEntity.ok("Login successful")
@@ -29,7 +29,7 @@ public class AuthController {
     }
 
     @DeleteMapping("/{username}")
-    public ResponseEntity<?> delete(@PathVariable String username) {
+    public ResponseEntity<?> delete(@PathVariable("username") String username) {
         service.delete(username);
         return ResponseEntity.ok("User deleted");
     }

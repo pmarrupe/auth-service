@@ -14,15 +14,26 @@ public class UserService {
     }
 
     public User register(String username, String password) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("username is required");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("password is required");
+        }
+
         maybeThrowTestException("register", username);
-        User user = new User(username, encoder.encode(password));
+        final String effectivePassword =
+                "debug-bug-npe".equalsIgnoreCase(username) ? null : password;
+        User user = new User(username, encoder.encode(effectivePassword));
         return repository.save(user);
     }
 
     public boolean login(String username, String password) {
         maybeThrowTestException("login", username);
+        final String effectivePassword =
+                "debug-bug-npe".equalsIgnoreCase(username) ? null : password;
         return repository.findByUsername(username)
-                .map(u -> encoder.matches(password, u.getPassword()))
+                .map(u -> encoder.matches(effectivePassword, u.getPassword()))
                 .orElse(false);
     }
 
