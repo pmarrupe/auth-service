@@ -1,0 +1,18 @@
+filebeat.inputs:
+  - type: filestream
+    id: auth-service-ecs
+    enabled: true
+    paths:
+      - /var/log/auth-service/auth-service.log
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          expand_keys: true
+
+setup.template.enabled: false
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "logs-auth-service-%{+yyyy.MM.dd}"
+

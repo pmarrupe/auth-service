@@ -1,0 +1,32 @@
+<configuration>
+  <springProperty scope="context" name="serviceName" source="spring.application.name" defaultValue="auth-service"/>
+  <springProperty scope="context" name="serviceVersion" source="info.app.version" defaultValue="unknown"/>
+  <springProperty scope="context" name="environment" source="spring.profiles.active" defaultValue="local"/>
+
+  <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="co.elastic.logging.logback.EcsEncoder">
+      <serviceName>${serviceName}</serviceName>
+      <serviceVersion>${serviceVersion}</serviceVersion>
+      <environment>${environment}</environment>
+    </encoder>
+  </appender>
+
+  <appender name="FILE_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>logs/auth-service.log</file>
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <fileNamePattern>logs/auth-service.%d{yyyy-MM-dd}.log</fileNamePattern>
+      <maxHistory>14</maxHistory>
+    </rollingPolicy>
+    <encoder class="co.elastic.logging.logback.EcsEncoder">
+      <serviceName>${serviceName}</serviceName>
+      <serviceVersion>${serviceVersion}</serviceVersion>
+      <environment>${environment}</environment>
+    </encoder>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE_JSON"/>
+    <appender-ref ref="FILE_JSON"/>
+  </root>
+</configuration>
+
