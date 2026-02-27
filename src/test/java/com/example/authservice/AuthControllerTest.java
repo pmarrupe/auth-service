@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -68,5 +69,50 @@ class AuthControllerTest {
         mockMvc.perform(delete("/api/users/alice"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("User deleted"));
+    }
+
+    @Test
+    void loginReturnsLockedWhenAccountLocked() throws Exception {
+        doThrow(new AccountLockedException(java.time.Instant.parse("2026-01-01T00:00:00Z")))
+                .when(service).login("alice", "secret");
+
+        mockMvc.perform(post("/api/users/login")
+                        .param("username", "alice")
+                        .param("password", "secret")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED))
+                .andExpect(status().isLocked());
+    }
+
+    @Test
+    void passwordResetRequestReturnsOk() throws Exception {
+        when(service.requestPasswordReset("alice")).thenReturn("token");
+
+        mockMvc.perform(post("/api/users/password-reset/request")
+                        .param("username", "alice")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void passwordResetConfirmReturnsBadRequestOnInvalidToken() throws Exception {
+        when(service.confirmPasswordReset("bad", "newpass")).thenReturn(false);
+
+        mockMvc.perform(post("/api/users/password-reset/confirm")
+                        .param("token", "bad")
+                        .param("newPassword", "newpass")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void changePasswordReturnsOkWhenValid() throws Exception {
+        when(service.changePassword("alice", "old", "new")).thenReturn(true);
+
+        mockMvc.perform(post("/api/users/password/change")
+                        .param("username", "alice")
+                        .param("currentPassword", "old")
+                        .param("newPassword", "new")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED))
+                .andExpect(status().isOk());
     }
 }
